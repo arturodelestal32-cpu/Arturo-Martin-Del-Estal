@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arturo Martín del Estal · Técnico SIG</title>
+<meta name="description" content="Portafolio de Arturo Martín del Estal: técnico SIG en Sevilla. Cartografía temática con ArcGIS y QGIS, bases de datos geoespaciales y gestión ambiental.">
+<meta property="og:title" content="Arturo Martín del Estal · Técnico SIG">
+<meta property="og:description" content="Cartografía, análisis territorial y gestión ambiental.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🗺️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* ====== EDITA AQUÍ LOS COLORES ====== */
+:root{
+  --bg:#EDF2F1; --surface:#FFFFFF; --ink:#12262B; --muted:#4F6368;
+  --line:#CBD8D6; --accent:#0E7C70; --accent-ink:#FFFFFF; --warm:#C4501B;
+}
+:root[data-theme="dark"]{
+  --bg:#0C1A1E; --surface:#13262B; --ink:#E6F0EE; --muted:#9DB3B0;
+  --line:#25403F; --accent:#3FC7B5; --accent-ink:#06201C; --warm:#F08A55;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1A1E; --surface:#13262B; --ink:#E6F0EE; --muted:#9DB3B0;
+    --line:#25403F; --accent:#3FC7B5; --accent-ink:#06201C; --warm:#F08A55;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.05rem/1.65 "Source Sans 3",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.1;margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+section{padding:72px 0}
+h2{font-size:clamp(1.8rem,4vw,2.5rem);font-weight:800;margin-bottom:12px}
+.lead{color:var(--muted);max-width:62ch;margin:0 0 32px}
+/* nav */
+nav{position:sticky;top:0;z-index:1000;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:18px;height:56px}
+nav b{font-family:"Bricolage Grotesque";font-weight:800;margin-right:auto}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:.95rem}
+nav a:hover{color:var(--accent)}
+nav button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:5px 10px;cursor:pointer;font:inherit}
+@media(max-width:720px){nav a.hide-sm{display:none}}
+/* hero */
+.hero{padding:40px 0 56px}
+.hero .wrap{display:grid;grid-template-columns:1fr 1.2fr;gap:36px;align-items:center}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}}
+h1{font-size:clamp(2.4rem,6vw,4rem);font-weight:800;letter-spacing:-.02em}
+.role{font-size:1.2rem;color:var(--accent);font-weight:600;margin:14px 0}
+.hero p{color:var(--muted);max-width:48ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.btn{display:inline-block;padding:11px 20px;border-radius:10px;font-weight:600;text-decoration:none;border:2px solid var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{color:var(--accent)}
+.btn:hover{transform:translateY(-1px)}
+#heromap{height:420px;border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.mapnote{font-size:.85rem;color:var(--muted);margin:8px 0 0}
+:root[data-theme="dark"] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9)}}
+/* skills */
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.skill{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px}
+.skill h3{font-size:1.1rem;margin-bottom:10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0;list-style:none}
+.tags li{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 11px;font-size:.88rem}
+/* filters + projects */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.filters button{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 16px;cursor:pointer;font:600 .92rem "Source Sans 3"}
+.filters button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:22px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card.flash{outline:3px solid var(--warm)}
+.card img{width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--line);display:block}
+.card .body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h3{font-size:1.3rem}
+.zoom{cursor:zoom-in}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.gal img{aspect-ratio:4/3}
+dialog{border:0;padding:0;background:transparent;max-width:95vw}
+dialog::backdrop{background:rgba(0,0,0,.8)}
+dialog img{max-width:95vw;max-height:90vh;border-radius:8px;display:block}
+.card .where{color:var(--muted);font-size:.92rem;margin:0}
+.par{margin:0;display:grid;gap:8px}
+.par div{padding-left:12px;border-left:4px solid var(--line)}
+.par dt{font-weight:700;font-size:.9rem}
+.par dd{margin:0;color:var(--muted)}
+.par .p{border-color:var(--warm)} .par .a{border-color:var(--accent)} .par .r{border-color:var(--ink)}
+.metric{font:800 1.6rem "Bricolage Grotesque";color:var(--accent)}
+.links{display:flex;gap:14px;margin-top:auto;padding-top:6px;font-weight:600}
+/* timeline */
+.tl{list-style:none;margin:0;padding:0;border-left:3px solid var(--line)}
+.tl li{position:relative;padding:0 0 28px 24px}
+.tl li::before{content:"";position:absolute;left:-9px;top:6px;width:15px;height:15px;border-radius:50%;background:var(--accent);border:3px solid var(--bg)}
+.tl h3{font-size:1.15rem} .tl .when{color:var(--muted);font-size:.92rem}
+.tl ul{margin:8px 0 0;padding-left:18px;color:var(--muted)}
+/* contact */
+.contact{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:36px;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+footer{padding:28px 0;color:var(--muted);font-size:.9rem;text-align:center;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+@media print{nav,#heromap,.filters,.cta{display:none}section{padding:20px 0}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Principal">
+  <div class="wrap">
+    <b>Arturo Martín del Estal</b>
+    <a href="#proyectos">Proyectos</a>
+    <a class="hide-sm" href="#habilidades">Habilidades</a>
+    <a class="hide-sm" href="#trayectoria">Trayectoria</a>
+    <a href="#contacto">Contacto</a>
+    <button id="theme" aria-label="Cambiar tema claro u oscuro">🌓</button>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Arturo Martín del Estal</h1>
+      <!-- TITULAR: igual que en LinkedIn (tema T03) -->
+      <p class="role">Técnico SIG en análisis territorial y gestión ambiental</p>
+      <p>Geógrafo e historiador por la Universidad de Sevilla. Elaboro cartografía temática y bases de datos geoespaciales para estudios de impacto ambiental y evaluaciones ambientales estratégicas. Me interesa la relación entre patrimonio histórico, territorio y sostenibilidad.</p>
+      <div class="cta">
+        <a class="btn primary" href="#proyectos">Ver proyectos</a>
+        <a class="btn ghost" href="CV_Arturo_Martin_del_Estal.pdf" download>Descargar CV</a>
+      </div>
+    </div>
+    <div>
+      <div id="heromap" role="application" aria-label="Mapa interactivo con mis proyectos"></div>
+      <p class="mapnote">Cada marcador es un proyecto. Pulsa uno para ir a su ficha.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="proyectos">
+  <div class="wrap">
+    <h2>Proyectos</h2>
+    <p class="lead">Cada proyecto explica el problema, lo que hice y el resultado.</p>
+    <div class="filters" id="filters" role="group" aria-label="Filtrar por herramienta"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section id="habilidades">
+  <div class="wrap">
+    <h2>Habilidades</h2>
+    <p class="lead">Herramientas que uso a diario y para qué las uso.</p>
+    <div class="skills">
+      <div class="skill"><h3>Cartografía y datos</h3><ul class="tags"><li>ArcGIS</li><li>QGIS</li><li>PostGIS</li><li>pgRouting</li><li>SQL espacial</li><li>Cartografía temática</li><li>Bases de datos geoespaciales</li></ul></div>
+      <div class="skill"><h3>Gestión ambiental</h3><ul class="tags"><li>Estudios de Impacto Ambiental</li><li>Evaluación Ambiental Estratégica</li><li>Calificación Ambiental</li><li>Redacción técnica</li></ul></div>
+      <div class="skill"><h3>Análisis espacial</h3><ul class="tags"><li>Análisis de redes</li><li>Teledetección Sentinel-2</li><li>Isocronas y rutas</li><li>Copernicus Browser</li></ul></div>
+      <div class="skill"><h3>Cómo trabajo</h3><ul class="tags"><li>Resolución de problemas</li><li>Organización y planificación</li><li>Trabajo en equipo</li><li>Adaptabilidad</li></ul></div>
+      <div class="skill"><h3>Herramientas e idiomas</h3><ul class="tags"><li>Microsoft Office</li><li>Inglés B2 (certificado)</li><li>Carnet B y movilidad geográfica</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="trayectoria">
+  <div class="wrap">
+    <h2>Trayectoria</h2>
+    <p class="lead">Experiencia y formación, de lo más reciente a lo más antiguo.</p>
+    <ol class="tl">
+      <li>
+        <h3>Técnico en Sistemas de Información Geográfica · Coccosphere Environmental Analysis</h3>
+        <div class="when">2024 · Prácticas</div>
+        <ul>
+          <li>Asistencia técnica en procedimientos ambientales, entre ellos Calificación Ambiental.</li>
+          <li>Redacción de contenidos técnicos de esos procedimientos.</li>
+          <li>Elaboración y montaje de cartografía temática con ArcGIS.</li>
+          <li>Construcción y gestión de bases de datos geoespaciales y ambientales.</li>
+          <li>Apoyo en tareas de planificación y gestión ambiental.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>Máster en Sistemas de Información Geográfica de Código Abierto · Geoinnova</h3>
+        <div class="when">2026 · En curso</div>
+      </li>
+      <li>
+        <h3>Cursos de Ciberseguridad Aplicada a la Empresa (60 h) e Inteligencia Artificial y Marketing Digital (50 h)</h3>
+        <div class="when">2025 · Asociación Andalucía Emplea Más</div>
+      </li>
+      <li>
+        <h3>Doble Grado en Geografía y Gestión del Territorio e Historia · Universidad de Sevilla</h3>
+        <div class="when">2024</div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="contacto">
+  <div class="wrap">
+    <div class="contact">
+      <div>
+        <h2>Hablemos</h2>
+        <p class="lead" style="margin:0">¿Buscas apoyo en cartografía o gestión ambiental? Escríbeme.</p>
+      </div>
+      <div class="cta" style="margin:0">
+        <a class="btn primary" href="mailto:torres_tauro94@hotmail.es">Escribirme</a>
+        <a class="btn ghost" href="https://www.linkedin.com/in/arturo-martin-del-estal" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<dialog id="dlg"><img alt="Mapa ampliado" id="dlgimg"></dialog>
+<footer>© <span id="year"></span> Arturo Martín del Estal · Hecho con Leaflet y OpenStreetMap</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* ====== EDITA AQUÍ TUS PROYECTOS ======
+   Un objeto por proyecto. Para añadir uno, copia un bloque.
+   img: ruta a una imagen en assets/img/ (captura del mapa o resultado).  */
+const PROJECTS = [
+  {
+    title: "Mapa turístico de San Martín de Castañeda (Zamora)",
+    where: "Máster en SIG de Código Abierto · Geoinnova · 2026",
+    lat: 42.1189, lng: -6.7292,
+    tools: ["QGIS", "Diseño cartográfico", "OpenStreetMap", "Overture Maps"],
+    img: "assets/img/mapa-san-martin.jpg",
+    full: "assets/img/mapa-san-martin.jpg",
+    data: "Datos: IDE de Castilla y León, OvertureMaps y OpenStreetMap. Fondo satélite. Iconos: Svgrepo.",
+    P: "San Martín de Castañeda, junto al Lago de Sanabria, recibe visitantes que necesitan encontrar rápido el monasterio, los manantiales, los miradores, el refugio y dónde comer. Hacía falta un mapa claro, hecho con datos libres.",
+    A: "Integré datos de la IDE de Castilla y León, OvertureMaps y OpenStreetMap sobre una ortofoto. Clasifiqué y simbolicé 8 tipos de puntos de interés y el viario con iconos propios. Maqueté el mapa con mapa de situación en España, detalle del Lago de Sanabria, leyenda, escala, norte, cuadrícula y créditos.",
+    R: "Un mapa final de lectura inmediata, con todos los elementos cartográficos y las fuentes citadas, listo para uso turístico o para imprimir.",
+    metric: "8 tipos", metricLabel: "de puntos de interés representados",
+    links: [{t: "Ver mapa completo", u: "assets/img/mapa-san-martin.jpg"}]
+  },
+  {
+    title: "Mapas meteorológicos de España y EE. UU.",
+    where: "Máster en SIG de Código Abierto · Geoinnova · 2026",
+    lat: 40.2, lng: -3.7,
+    tools: ["QGIS", "Diseño cartográfico", "Simbología"],
+    gallery: ["assets/img/tiempo-espana.jpg", "assets/img/tiempo-usa.jpg"],
+    P: "Los datos del tiempo por provincia o estado son difíciles de leer en una tabla. Hacía falta un mapa que mostrara de un vistazo el estado del cielo y las temperaturas mínima y máxima de cada territorio.",
+    A: "Diseñé dos mapas con el mismo lenguaje visual: símbolos propios para lluvia, nublado y sol, y etiquetas con la mínima en azul y la máxima en rojo, con halo para leerse sobre la imagen de satélite. Añadí límites provinciales y estatales, recuadros para Canarias, Alaska y Hawái, escala, norte y leyenda.",
+    R: "Dos mapas coherentes entre sí, legibles de un vistazo y reutilizables para otros países o fechas.",
+    metric: "2 países", metricLabel: "con un mismo sistema visual",
+    links: [{t: "Ver España", u: "assets/img/tiempo-espana.jpg"}, {t: "Ver EE. UU.", u: "assets/img/tiempo-usa.jpg"}]
+  },
+  {
+    title: "Teledetección de los incendios de Sanabria (agosto 2025)",
+    where: "Máster en SIG de Código Abierto · Geoinnova · Módulo 9",
+    lat: 42.18, lng: -6.72,
+    tools: ["Copernicus Browser", "Sentinel-2", "Teledetección"],
+    img: "assets/img/incendio-sanabria-severidad.jpg",
+    full: "assets/img/incendio-sanabria-collage.jpg",
+    data: "Datos: Copernicus Sentinel-2 L2A (ESA), 1 y 26 de agosto de 2025.",
+    P: "En agosto de 2025 varios incendios afectaron al entorno del Parque Natural Lago de Sanabria y Sierras Segundera y de Porto, en Zamora. Había que delimitar la superficie quemada y decidir qué composición de bandas la representa mejor.",
+    A: "Descargué imágenes Sentinel-2 L2A de antes (1 de agosto) y después (26 de agosto) en Copernicus Browser. Calculé el NDVI y probé cinco composiciones RGB: SWIR, severidad, falso color y dos permutaciones. Interpreté la respuesta espectral de la cicatriz, la vegetación sana, el agua y el humo, y monté un collage multitemporal para compararlas.",
+    R: "El NDVI pasó de valores altos (aprox. 0,6–0,9) a bajos (aprox. 0,1–0,3) en la zona quemada. Las composiciones con SWIR resultaron las más útiles: separan la cicatriz, muestran la severidad y atraviesan el humo. La de severidad (B12/B08/B04) fue la que mejor mostró el rastro del incendio.",
+    metric: "6 vistas", metricLabel: "comparadas antes y después",
+    links: [{t: "Ver collage completo", u: "assets/img/incendio-sanabria-collage.jpg"}]
+  },
+  {
+    title: "Análisis de redes de transporte con QGIS (Madrid)",
+    where: "Máster en SIG de Código Abierto · Geoinnova · Módulo 8 · 2026",
+    lat: 40.4019, lng: -3.7204,
+    tools: ["QGIS", "Análisis de redes", "QNEAT3", "ORS Tools"],
+    gallery: ["assets/img/redes-rutas.jpg", "assets/img/redes-isocronas.jpg"],
+    data: "Complementos: Online Routing Mapper, QNEAT3, ORS Tools e Iso4App. Red viaria local en ETRS89 / UTM 30N (EPSG:25830) y red OpenStreetMap.",
+    P: "Calcular una ruta, una isocrona o una matriz de distancias puede dar resultados muy distintos según el complemento. Había que comparar herramientas sobre un mismo caso en Madrid para saber cuál usar y por qué.",
+    A: "Calculé la ruta más corta entre la Ermita de San Isidro y la Universidad Carlos III con tres complementos (Online Routing Mapper, QNEAT3 con Dijkstra y ORS Tools). Generé áreas de accesibilidad con QNEAT3, ORS Tools e Iso4App desde un mismo punto, y matrices origen-destino entre paradas de metro con QNEAT3 y ORS Tools. Después comparé geometrías, alcance y formato de salida.",
+    R: "Los tres complementos dieron tres rutas distintas desde las mismas coordenadas. Concluí que lo que más condiciona el resultado es la red sobre la que se calcula, más que el algoritmo: QNEAT3 queda limitado a la capa local y ORS Tools e Iso4App usan la red de OpenStreetMap. Además, ORS Tools devuelve tablas, útiles para análisis cuantitativo, y QNEAT3 devuelve líneas, útiles para la lectura visual.",
+    metric: "3 análisis", metricLabel: "rutas, isocronas y matriz origen-destino",
+    links: [{t: "Ver rutas", u: "assets/img/redes-rutas.jpg"}, {t: "Ver isocronas", u: "assets/img/redes-isocronas.jpg"}]
+  },
+  {
+    title: "Ruta óptima en Sevilla con PostGIS y pgRouting",
+    where: "Máster en SIG de Código Abierto · Geoinnova · Módulo 6 · 2026",
+    lat: 37.3861, lng: -5.9929,
+    tools: ["QGIS", "PostGIS", "pgRouting", "SQL espacial", "Análisis de redes"],
+    gallery: ["assets/img/pgrouting-ruta.jpg", "assets/img/pgrouting-sql.jpg"],
+    data: "Datos: OpenStreetMap (Sevilla). Herramientas: PgAdmin 4, osm2pgrouting, PostgreSQL con PostGIS y pgRouting. Fondo satélite.",
+    P: "Calcular rutas sobre la red viaria con servicios externos limita el control sobre los datos y los costes. Se necesitaba una ruta de mínimo coste entre dos puntos de Sevilla, respetando los sentidos únicos, calculada desde una base de datos propia.",
+    A: "Descargué la cartografía de Sevilla de OpenStreetMap y creé una base de datos con las extensiones PostGIS y pgRouting en PgAdmin. Importé la red con osm2pgrouting desde PowerShell, localicé con SQL espacial los nodos más cercanos a la Catedral y al Estadio Sánchez-Pizjuán y ejecuté el algoritmo de Dijkstra dirigido con costes en segundos. Calculé también el coste económico y publiqué el resultado como una vista de SQL que carga QGIS.",
+    R: "Una ruta óptima de 2,46 km y unos 177 segundos (casi 3 minutos), en 87 tramos, con un coste de 2,46 € según una tarifa de 50 € la hora. Todo el análisis es reproducible con consultas SQL y se visualiza directamente en QGIS.",
+    metric: "2,46 km", metricLabel: "ruta óptima en unos 3 minutos",
+    links: [{t: "Ver ruta", u: "assets/img/pgrouting-ruta.jpg"}, {t: "Ver consulta SQL", u: "assets/img/pgrouting-sql.jpg"}]
+  },
+  {
+    title: "Cartografía temática para un Estudio de Impacto Ambiental",
+    where: "Coccosphere Environmental Analysis · 2024",
+    lat: 37.3891, lng: -5.9845,   // cambia por la zona real del proyecto
+    tools: ["ArcGIS", "Cartografía temática"],
+    img: "assets/img/cartografia-eia.jpg",
+    P: "[Qué proyecto era y qué necesitaba mostrar el estudio: p. ej. localizar la actuación respecto a espacios protegidos.]",
+    A: "Elaboré y monté la cartografía temática con ArcGIS: [capas usadas, fuentes de datos, escala, mapas entregados].",
+    R: "[Resultado: nº de mapas entregados, si se incluyó en el documento final, si se aprobó o se presentó, etc.]",
+    metric: "[dato]", metricLabel: "[p. ej. nº de mapas]",
+    links: []
+  },
+  {
+    title: "Base de datos geoespacial y ambiental",
+    where: "Coccosphere Environmental Analysis · 2024",
+    lat: 37.3826, lng: -5.9960,
+    tools: ["ArcGIS", "Bases de datos geoespaciales"],
+    img: "assets/img/base-datos.jpg",
+    P: "[Qué información estaba dispersa o sin organizar y para qué se necesitaba.]",
+    A: "Construí y gestioné una base de datos geoespacial con [fuentes, nº de capas, criterios de organización].",
+    R: "[Qué mejoró: tiempo ahorrado, reutilización en varios proyectos, datos más fiables.]",
+    metric: "[dato]", metricLabel: "[p. ej. nº de capas]",
+    links: []
+  },
+  {
+    title: "Apoyo técnico en Calificación Ambiental",
+    where: "Coccosphere Environmental Analysis · 2024",
+    lat: 37.3700, lng: -6.0100,
+    tools: ["Redacción técnica", "Calificación Ambiental", "ArcGIS"],
+    img: "assets/img/calificacion.jpg",
+    P: "[Tipo de actividad o proyecto que necesitaba tramitar la Calificación Ambiental.]",
+    A: "Redacté contenidos técnicos del procedimiento y preparé la cartografía asociada.",
+    R: "[Apartados redactados, expedientes en los que participaste, resultado de la tramitación si lo conoces.]",
+    metric: "[dato]", metricLabel: "[p. ej. nº de expedientes]",
+    links: []
+  }
+];
+
+/* ---------- a partir de aquí no hace falta tocar nada ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => /^(https?:|#|mailto:|[\w./-]+$)/.test(u) ? u : "#";
+
+function card(p, i){
+  const links = (p.links||[]).map(l => `<a href="${safeUrl(l.u)}" rel="noopener">${esc(l.t)}</a>`).join("");
+  return `<article class="card" id="proyecto-${i}" data-tools="${esc(p.tools.join("|"))}">
+    ${p.gallery?`<div class="gal">${p.gallery.map(g=>`<img src="${esc(g)}" alt="Mapa del proyecto: ${esc(p.title)}" loading="lazy" class="zoom" data-full="${esc(g)}" tabindex="0" role="button" title="Ampliar">`).join("")}</div>`:`<img src="${esc(p.img)}" alt="Resultado del proyecto: ${esc(p.title)}" loading="lazy" ${p.full?`class="zoom" data-full="${esc(p.full)}" tabindex="0" role="button" title="Ampliar"`:""} onerror="this.style.visibility='hidden'">`}
+    <div class="body">
+      <h3>${esc(p.title)}</h3>
+      <p class="where">${esc(p.where)}</p>
+      <div><span class="metric">${esc(p.metric)}</span> <span class="where">${esc(p.metricLabel)}</span></div>
+      <dl class="par">
+        <div class="p"><dt>Problema</dt><dd>${esc(p.P)}</dd></div>
+        <div class="a"><dt>Acción</dt><dd>${esc(p.A)}</dd></div>
+        <div class="r"><dt>Resultado</dt><dd>${esc(p.R)}</dd></div>
+      </dl>
+      ${p.data?`<p class="where">${esc(p.data)}</p>`:""}
+      <ul class="tags">${p.tools.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
+      <div class="links">${links}</div>
+    </div></article>`;
+}
+$("#grid").innerHTML = PROJECTS.map(card).join("");
+
+/* filtros por herramienta */
+const allTools = ["Todos", ...new Set(PROJECTS.flatMap(p => p.tools))];
+const fbox = $("#filters");
+fbox.innerHTML = allTools.map((t,i)=>`<button aria-pressed="${i===0}" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+fbox.addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  fbox.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x===b));
+  document.querySelectorAll(".card").forEach(c => {
+    c.hidden = !(b.dataset.t==="Todos" || c.dataset.tools.split("|").includes(b.dataset.t));
+  });
+});
+
+/* ampliar imagen */
+const dlg=$("#dlg");
+function openZoom(e){const i=e.target.closest(".zoom");if(!i)return;$("#dlgimg").src=i.dataset.full;dlg.showModal();}
+document.addEventListener("click",openZoom);
+document.addEventListener("keydown",e=>{if(e.key==="Enter")openZoom(e)});
+dlg.addEventListener("click",()=>dlg.close());
+
+/* mapa del hero */
+const map = L.map("heromap", {scrollWheelZoom:false}).setView([37.3, -4.8], 7);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 18, attribution: "© OpenStreetMap contributors"
+}).addTo(map);
+const pts = PROJECTS.map((p,i) => {
+  const m = L.marker([p.lat, p.lng], {title: p.title}).addTo(map);
+  m.bindTooltip(p.title);
+  m.on("click", () => {
+    const el = document.getElementById("proyecto-"+i);
+    el.hidden = false;
+    el.scrollIntoView({behavior:"smooth", block:"center"});
+    el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"), 1800);
+  });
+  return [p.lat, p.lng];
+});
+if(pts.length > 1) map.fitBounds(pts, {padding:[40,40]});
+
+/* tema claro/oscuro */
+const root = document.documentElement;
+try{ const s = localStorage.getItem("tema"); if(s) root.dataset.theme = s; }catch(e){}
+$("#theme").addEventListener("click", () => {
+  const dark = getComputedStyle(root).getPropertyValue("--bg").trim().toLowerCase() === "#0c1a1e";
+  root.dataset.theme = dark ? "light" : "dark";
+  try{ localStorage.setItem("tema", root.dataset.theme); }catch(e){}
+});
+$("#year").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
