@@ -363,7 +363,7 @@ document.querySelectorAll("[data-n]").forEach(el => {
   const t = setInterval(() => { k++; el.textContent = k; if (k >= n) clearInterval(t); }, 90);
 });
 
-const roles = ["Técnico SIG", "Cartografía y diseño de mapas", "Teledetección con Sentinel-2", "Análisis de redes con pgRouting"];
+const roles = ["Técnico SIG", "Cartografía y diseño de mapas", "Teledetección con SNAP, LEOWorks y Copernicus Browser", "Análisis de redes con pgRouting"];
 let ri = 0; const rl = $("#role"); rl.textContent = roles[0];
 if (!matchMedia("(prefers-reduced-motion:reduce)").matches)
   setInterval(() => { ri = (ri + 1) % roles.length; rl.textContent = roles[ri]; }, 2600);
